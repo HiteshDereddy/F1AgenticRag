@@ -1,0 +1,6 @@
+.env
+*.pyc
+__pycache__/
+.DS_Store
+api/app/__pycache__/
+api/.DS_Store
