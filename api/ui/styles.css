@@ -1,0 +1,162 @@
+:root {
+  --bg: #0f172a;
+  --panel: #111827;
+  --ink: #e5e7eb;
+  --muted: #94a3b8;
+  --line: #334155;
+  --accent: #f59e0b;
+  --ok: #22c55e;
+  --err: #ef4444;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Space Grotesk", "Avenir Next", "Segoe UI", sans-serif;
+  background: radial-gradient(1200px 600px at 20% -10%, #1f2937, var(--bg));
+  color: var(--ink);
+}
+
+.shell {
+  width: min(1200px, 96vw);
+  margin: 24px auto;
+  display: grid;
+  gap: 16px;
+  grid-template-columns: 1fr;
+}
+
+.panel {
+  background: linear-gradient(180deg, #111827, #0b1221);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 16px;
+}
+
+.controls h1 {
+  margin: 0 0 4px;
+  font-size: 1.4rem;
+  letter-spacing: 0.02em;
+}
+
+.subtitle {
+  margin: 0 0 14px;
+  color: var(--muted);
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.field span {
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+textarea,
+select,
+button {
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: #0b1324;
+  color: var(--ink);
+  padding: 10px;
+}
+
+textarea {
+  resize: vertical;
+  min-height: 90px;
+}
+
+.grid {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: 1fr 1fr;
+}
+
+.toggles {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.chip {
+  background: #1f2937;
+  border: 1px solid #475569;
+  padding: 8px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: 0.84rem;
+}
+
+#askBtn {
+  width: 100%;
+  background: linear-gradient(90deg, #f59e0b, #f97316);
+  color: #111827;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.status {
+  margin-bottom: 10px;
+  color: var(--ok);
+  font-weight: 600;
+}
+
+.status[data-error="1"] {
+  color: var(--err);
+}
+
+.answer {
+  white-space: pre-wrap;
+  line-height: 1.4;
+  border-left: 3px solid var(--accent);
+  padding-left: 12px;
+  margin-bottom: 16px;
+}
+
+.meta h3 {
+  margin: 10px 0 6px;
+  color: var(--muted);
+}
+
+pre {
+  margin: 0;
+  background: #0a1020;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px;
+  overflow: auto;
+}
+
+ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+li {
+  margin-bottom: 6px;
+}
+
+a {
+  color: #93c5fd;
+}
+
+@media (min-width: 980px) {
+  .shell {
+    grid-template-columns: 420px 1fr;
+    align-items: start;
+  }
+}
