@@ -19,6 +19,11 @@ This project solves that by separating the two jobs:
 - regulations are answered from indexed FIA PDFs
 - current questions are answered from validated official web evidence
 
+## Disclaimer
+This is an unofficial educational project. It is not affiliated with, endorsed by, or sponsored by Formula 1, the FIA, or Formula One Licensing B.V.
+
+The names `F1`, `Formula 1`, and `FIA` are used descriptively to explain the domain and the source material used by the application. Official logos, branding assets, and trade dress are not included in this repository.
+
 ## Features
 - Article-aware RAG over FIA 2026 regulation PDFs
 - Exact regulation reference handling such as `C5.4.3`
@@ -159,7 +164,15 @@ Relevant variables in `/Users/hitesh/Downloads/F1 agentic/.env`:
 - `OLLAMA_EMBED_MODEL`
 - `TAVILY_API_KEY`
 
-### 2. Start the stack
+### 2. Download the regulation PDFs yourself
+The repository does not need to redistribute FIA regulation PDFs. Download the relevant regulation documents yourself from the official FIA regulations page and place them in `/Users/hitesh/Downloads/F1 agentic/regulations`.
+
+Official source:
+- [FIA Regulations Portal](https://www.fia.com/regulation/category/110)
+
+The app expects the PDFs to be present in the local `regulations/` folder before ingest.
+
+### 3. Start the stack
 ```bash
 docker compose up --build -d
 ```
@@ -168,7 +181,7 @@ This starts:
 - Weaviate on port `8080`
 - the API on port `4000`
 
-### 3. Ingest the regulations
+### 4. Ingest the regulations
 ```bash
 curl -s -X POST http://localhost:4000/ingest/regulations \
   -H "Content-Type: application/json" \
@@ -177,7 +190,7 @@ curl -s -X POST http://localhost:4000/ingest/regulations \
 
 The ingest runs in the background.
 
-### 4. Open the UI
+### 5. Open the UI
 - [http://localhost:4000/ui](http://localhost:4000/ui)
 
 ## How To Use
@@ -312,3 +325,5 @@ A good demo sequence is:
 4. `Why did Max get a penalty?`
 5. ask a follow-up question in the same conversation
 
+## License
+Add your preferred license here if you plan to publish the project openly.

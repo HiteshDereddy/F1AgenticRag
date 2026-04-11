@@ -6,3 +6,4 @@ api/app/__pycache__/
 api/.DS_Store
 api/.venv-eval/
 api/evals/results/
+regulations/*.pdf
