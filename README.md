@@ -51,10 +51,10 @@ Key ideas:
 - broader regulation questions use vector retrieval over structured article chunks
 
 Main files:
-- `/Users/hitesh/Downloads/F1 agentic/api/app/pdf_utils.py`
-- `/Users/hitesh/Downloads/F1 agentic/api/app/ingest.py`
-- `/Users/hitesh/Downloads/F1 agentic/api/app/weaviate_client.py`
-- `/Users/hitesh/Downloads/F1 agentic/api/app/agent.py`
+- `/path/to/your/folder/api/app/pdf_utils.py`
+- `/path/to/your/folder/api/app/ingest.py`
+- `/path/to/your/folder/api/app/weaviate_client.py`
+- `/path/to/your/folder/api/app/agent.py`
 
 ### 2. Official Web Retrieval
 The web pipeline handles current F1 questions.
@@ -72,7 +72,7 @@ This is especially important for queries like:
 - current season facts
 
 Main file:
-- `/Users/hitesh/Downloads/F1 agentic/api/app/web_tool.py`
+- `/path/to/your/folder/api/app/web_tool.py`
 
 ### 3. Thin Orchestration Layer
 A small planner chooses which capability to use:
@@ -83,9 +83,9 @@ A small planner chooses which capability to use:
 This keeps the project simple enough to reason about while still supporting mixed questions.
 
 Main files:
-- `/Users/hitesh/Downloads/F1 agentic/api/app/planner.py`
-- `/Users/hitesh/Downloads/F1 agentic/api/app/orchestrator.py`
-- `/Users/hitesh/Downloads/F1 agentic/api/app/main.py`
+- `/path/to/your/folder/api/app/planner.py`
+- `/path/to/your/folder/api/app/orchestrator.py`
+- `/path/to/your/folder/api/app/main.py`
 
 ### 4. Conversation Memory
 The assistant supports follow-up questions through message history and contextualization.
@@ -96,7 +96,7 @@ Key ideas:
 - this improves continuity without replacing the grounded retrieval layer
 
 Main file:
-- `/Users/hitesh/Downloads/F1 agentic/api/app/conversation_flow.py`
+- `/path/to/your/folder/api/app/conversation_flow.py`
 
 ## Tech Stack
 - `FastAPI` for the backend API
@@ -154,18 +154,18 @@ Main file:
 Copy the environment template and fill in your Tavily key.
 
 ```bash
-cd '/Users/hitesh/Downloads/F1 agentic'
+cd '/path/to/your/folder'
 cp .env.example .env
 ```
 
-Relevant variables in `/Users/hitesh/Downloads/F1 agentic/.env`:
+Relevant variables in `/path/to/your/folder/.env`:
 - `OLLAMA_HOST`
 - `OLLAMA_CHAT_MODEL`
 - `OLLAMA_EMBED_MODEL`
 - `TAVILY_API_KEY`
 
 ### 2. Download the regulation PDFs yourself
-The repository does not need to redistribute FIA regulation PDFs. Download the relevant regulation documents yourself from the official FIA regulations page and place them in `/Users/hitesh/Downloads/F1 agentic/regulations`.
+The repository does not need to redistribute FIA regulation PDFs. Download the relevant regulation documents yourself from the official FIA regulations page and place them in `/path/to/your/folder/regulations`.
 
 Official source:
 - [FIA Regulations Portal](https://www.fia.com/regulation/category/110)
@@ -270,13 +270,13 @@ This section explains how to reproduce the main behavior of the project.
 A lightweight RAGAS setup is included for the regulation RAG path.
 
 Files:
-- `/Users/hitesh/Downloads/F1 agentic/api/evals/ragas_regulation_set.jsonl`
-- `/Users/hitesh/Downloads/F1 agentic/api/scripts/eval_ragas.py`
-- `/Users/hitesh/Downloads/F1 agentic/api/requirements-eval.txt`
+- `/path/to/your/folder/api/evals/ragas_regulation_set.jsonl`
+- `/path/to/your/folder/api/scripts/eval_ragas.py`
+- `/path/to/your/folder/api/requirements-eval.txt`
 
 ### Create a clean eval environment
 ```bash
-cd '/Users/hitesh/Downloads/F1 agentic/api'
+cd '/path/to/your/folder/api'
 python3 -m venv .venv-eval
 source .venv-eval/bin/activate
 pip install -r requirements-eval.txt
@@ -296,8 +296,8 @@ The script:
 4. scores them with RAGAS
 
 Outputs:
-- `/Users/hitesh/Downloads/F1 agentic/api/evals/results/ragas_eval.csv`
-- `/Users/hitesh/Downloads/F1 agentic/api/evals/results/ragas_eval_summary.json`
+- `/path/to/your/folder/api/evals/results/ragas_eval.csv`
+- `/path/to/your/folder/api/evals/results/ragas_eval_summary.json`
 
 ## Design Decisions
 ### Why separate regulation and web retrieval?
