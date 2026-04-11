@@ -1,111 +1,214 @@
-# F1 Agentic RAG (FIA 2026 Regulations + F1 Web News)
+# F1 Command
 
-This project builds an industry-style local stack (Python-first):
-- **Weaviate** for vector storage
-- **FastAPI** for RAG + agent endpoints
-- **Ollama** (host) for LLM + embeddings
-- **Tavily** for live web search
-- **CrewAI** for agentic routing/composition
+A grounded Formula 1 assistant built around two ideas:
+- answer **FIA 2026 regulation** questions from indexed rulebook PDFs
+- answer **current F1 questions** from validated official web sources
 
-## Prereqs
+This project is designed to feel like a product, not just a demo. It combines article-aware RAG, official-source web retrieval, streaming answers, and explanation modes for different audiences.
+
+## What It Does
+- Explains FIA 2026 regulations from indexed PDFs
+- Handles exact article lookups like `C5.4.3`
+- Answers current F1 questions from official web sources
+- Supports two explanation styles:
+  - `Casual Fan`
+  - `Deep Technical`
+- Streams both the answer and the visible “thinking” line in the UI
+- Refuses to guess race results, penalties, or steward reasons when official evidence is weak
+
+## Why This Project Is Interesting
+Most sports bots sound good until they hallucinate.
+This project is built around the opposite goal:
+- retrieve first
+- validate evidence
+- only then answer
+
+That makes it a stronger example of grounded AI engineering than a generic chatbot wrapper.
+
+## Architecture
+The app has three main layers.
+
+### 1. Regulation RAG
+Used for FIA 2026 rulebook questions.
+
+Key ideas:
+- regulation PDFs are cleaned and chunked by article structure
+- article refs like `C5.4.3` are preserved
+- exact article queries get a deterministic retrieval path
+- broader regulation questions use vector retrieval over article-aware chunks
+
+Main files:
+- `/Users/hitesh/Downloads/F1 agentic/api/app/pdf_utils.py`
+- `/Users/hitesh/Downloads/F1 agentic/api/app/ingest.py`
+- `/Users/hitesh/Downloads/F1 agentic/api/app/weaviate_client.py`
+- `/Users/hitesh/Downloads/F1 agentic/api/app/agent.py`
+
+### 2. Official Web Retrieval
+Used for current F1 questions.
+
+Key ideas:
+- official domains only
+- Tavily retrieves candidates
+- results are validated before generation
+- the model is not allowed to guess race results or steward logic from weak sources
+
+Main file:
+- `/Users/hitesh/Downloads/F1 agentic/api/app/web_tool.py`
+
+### 3. Thin Orchestration Layer
+Used to choose whether a question should go to:
+- regulation RAG
+- web retrieval
+- hybrid mode
+
+Main files:
+- `/Users/hitesh/Downloads/F1 agentic/api/app/planner.py`
+- `/Users/hitesh/Downloads/F1 agentic/api/app/orchestrator.py`
+- `/Users/hitesh/Downloads/F1 agentic/api/app/main.py`
+
+## Stack
+- `FastAPI` for the backend API
+- `Weaviate` for vector storage
+- `Ollama` for generation and embeddings
+- `Qwen 3 4B Instruct` for answering/planning
+- `nomic-embed-text` for embeddings
+- `Tavily` for live search over official sources
+- plain `HTML/CSS/JS` frontend with streaming UI
+
+## Explanation Modes
+The UI supports two answer styles.
+
+### Casual Fan
+Best for:
+- clear, natural explanations
+- people who want the “why it matters” version
+- lighter technical load
+
+Example:
+- `Why do the cars sound different now?`
+
+### Deep Technical
+Best for:
+- engineering-style explanations
+- procedure/mechanism details
+- regulation-heavy topics
+
+Example:
+- `Explain the 50/50 power split`
+
+## Reliability Features
+These are the strongest engineering parts of the project.
+
+- Article-aware chunking instead of naive fixed-size chunking
+- Exact article lookup for regulation references
+- Official-domain-only web retrieval
+- `search -> validate -> answer` pipeline for current-info questions
+- Safe fallback when evidence is weak
+- Streaming answer UI with visible reasoning state
+- Background ingest for better UX
+- Diagnostics for index coverage and ingest status
+
+## Running It
+### Prerequisites
 - Docker Desktop
-- Ollama running on your host machine
-- Models:
-  - `llama3.2:3b-instruct-q5`
+- Ollama running locally
+- models pulled locally:
+  - `qwen3:4b-instruct`
   - `nomic-embed-text`
+- Tavily API key in `.env`
 
-## Setup
-1. Copy env file:
+### Start the app
 ```bash
 cp .env.example .env
-```
-2. Put your Tavily key in `.env`.
-3. Start services:
-```bash
-docker compose up --build
+docker compose up --build -d
 ```
 
-## Ingest FIA Regulations
+### Open the UI
+[http://localhost:4000/ui](http://localhost:4000/ui)
+
+## Ingest Regulations
 ```bash
-curl -X POST http://localhost:4000/ingest/regulations \
+curl -s -X POST http://localhost:4000/ingest/regulations \
   -H "Content-Type: application/json" \
-  -d '{"rebuild": true}'
+  -d '{"rebuild":true}'
 ```
 
-## RAG Query
+The ingest now runs in the background.
+
+## Example Questions
+### Regulation questions
+- `Explain Article C5.4.3`
+- `Explain Article C3.3.1 in practical terms`
+- `What do the 2026 sporting regulations say about curfew rules?`
+
+### Current-info questions
+- `Why do the cars sound different now?`
+- `Why did Max get a penalty?`
+- `Who won the Japanese Grand Prix?`
+
+### Hybrid questions
+- `How do the 2026 power unit rules compare with what teams are saying publicly?`
+
+## API Endpoints
+### Main ask route
 ```bash
-curl -X POST http://localhost:4000/rag/ask \
+curl -s -X POST http://localhost:4000/ask \
   -H "Content-Type: application/json" \
-  -d '{"question":"What are the 2026 F1 power unit cost cap limits?"}'
+  -d '{"question":"Why do the cars sound different now?","mode":"auto","explanationMode":"casual_fan","includeSources":true}'
 ```
 
-## Web News Query
+### Regulation-only route
 ```bash
-curl -X POST http://localhost:4000/web/ask \
+curl -s -X POST http://localhost:4000/rag/ask \
   -H "Content-Type: application/json" \
-  -d '{"question":"Latest F1 news about 2026 regulations"}'
+  -d '{"question":"Explain Article C5.4.3","includeSources":true}'
 ```
 
-## Web Query (strict allowed domains)
+### Diagnostics
+- `GET /diagnostics/index`
+- `GET /diagnostics/article/{article_ref}`
+- `GET /diagnostics/ingest`
+
+## Good Resume Framing
+If you describe this project on a resume or portfolio, focus on:
+- grounded AI instead of generic chatbot behavior
+- validation before generation
+- exact article retrieval and document-structure-aware chunking
+- streaming UX and explanation modes
+- safety against hallucinated sports facts
+
+## RAGAS Eval
+A lightweight RAGAS eval setup is included for the regulation RAG path.
+
+Files:
+- `/Users/hitesh/Downloads/F1 agentic/api/evals/ragas_regulation_set.jsonl`
+- `/Users/hitesh/Downloads/F1 agentic/api/scripts/eval_ragas.py`
+- `/Users/hitesh/Downloads/F1 agentic/api/requirements-eval.txt`
+
+Why it is separate:
+- keeps the production app dependencies smaller
+- lets you evaluate without destabilizing the main runtime
+
+Typical flow:
 ```bash
-curl -X POST http://localhost:4000/web/ask \
-  -H "Content-Type: application/json" \
-  -d '{"question":"Latest Red Bull reserve driver update","strictDomains":true}'
+pip install -r api/requirements-eval.txt
+python3 api/scripts/eval_ragas.py
 ```
 
-## Combined Agent Query
-```bash
-curl -X POST http://localhost:4000/agent/ask \
-  -H "Content-Type: application/json" \
-  -d '{"question":"Explain 2026 aero rules and any recent updates"}'
-```
+It writes:
+- `/Users/hitesh/Downloads/F1 agentic/api/evals/results/ragas_eval.csv`
+- `/Users/hitesh/Downloads/F1 agentic/api/evals/results/ragas_eval_summary.json`
 
-## Agent mode control
-```bash
-curl -X POST http://localhost:4000/agent/ask \
-  -H "Content-Type: application/json" \
-  -d '{"question":"What does Section C cover?","mode":"rag"}'
-```
-Modes: `auto`, `rag`, `web`, `combined`.
-In `auto`, responses include `routing`:
-- `intent`: `regulations_only` | `web_news_only` | `mixed`
-- `mode_selected`: final mode used
-- `reason`: short routing rationale
+## Suggested Demo Flow
+1. `Explain Article C5.4.3`
+2. switch from `Casual Fan` to `Deep Technical`
+3. `Why do the cars sound different now?`
+4. `Why did Max get a penalty?`
+5. show source cards and the visible thinking/streaming behavior
 
-## CrewAI Agent Query
-```bash
-curl -X POST http://localhost:4000/crew/ask \
-  -H "Content-Type: application/json" \
-  -d '{"question":"What changed for 2026 engines and any latest F1 updates?"}'
-```
-
-## CrewAI mode control
-```bash
-curl -X POST http://localhost:4000/crew/ask \
-  -H "Content-Type: application/json" \
-  -d '{"question":"Who is Red Bull reserve driver?","mode":"web","strictDomains":true}'
-```
-
-## Optional CrewAI model override
-If needed, set in `.env`:
-```env
-CREWAI_LLM=ollama/llama3.2:3b-instruct-q6_K
-```
-
-## Preferred web sources
-To prioritize official/news sources for web answers, set:
-```env
-WEB_SOURCE_DOMAINS=formula1.com,fia.com,bigdataf1.com
-```
-`/web/ask`, `/agent/ask`, and `/crew/ask` then prefer these domains via Tavily.
-
-## Notes
-- Regulations PDFs live in `regulations/` and are mounted read‑only into the API container.
-- If ingestion fails, check Ollama is reachable at `OLLAMA_HOST`.
-
-## Quick Eval (Regression Smoke Test)
-Run a fixed 4-case check (combined compare, web status, rag article, non-2026 guard):
-```bash
-python3 api/scripts/eval_smoke.py
-```
-It exits non-zero if any check fails.
+## Current Status
+This is a strong wrap-up point for the project:
+- regulation RAG is solid enough to demo
+- current-info retrieval is source-validated
+- UI feels like a real product
+- the codebase is much cleaner than the earlier experimental multi-agent version

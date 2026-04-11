@@ -4,3 +4,5 @@ __pycache__/
 .DS_Store
 api/app/__pycache__/
 api/.DS_Store
+api/.venv-eval/
+api/evals/results/

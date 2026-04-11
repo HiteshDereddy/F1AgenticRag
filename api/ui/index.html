@@ -3,72 +3,79 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>F1 Agentic Console</title>
-    <link rel="stylesheet" href="/ui/assets/styles.css" />
+    <title>F1 Regulation RAG</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700&family=Teko:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/ui/assets/styles.css?v=20260410a" />
   </head>
   <body>
-    <main class="shell">
-      <section class="panel controls">
-        <h1>F1 Agentic Console</h1>
-        <p class="subtitle">Query regulations + live web context from one place.</p>
-
-        <label class="field">
-          <span>Ask</span>
-          <textarea id="question" rows="4" placeholder="Ask about 2026 rules, legality checks, or latest F1 updates..."></textarea>
-        </label>
-
-        <div class="grid">
-          <label class="field">
-            <span>Endpoint</span>
-            <select id="endpoint">
-              <option value="agent">agent</option>
-              <option value="crew" selected>crew</option>
-              <option value="rag">rag</option>
-              <option value="web">web</option>
-            </select>
-          </label>
-          <label class="field">
-            <span>Mode</span>
-            <select id="mode">
-              <option value="auto" selected>auto</option>
-              <option value="rag">rag</option>
-              <option value="web">web</option>
-              <option value="combined">combined</option>
-            </select>
-          </label>
+    <main class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">FIA 2026 Rulebook Assistant</p>
+          <h1>F1 Command</h1>
         </div>
-
-        <div class="toggles">
-          <label><input type="checkbox" id="strictDomains" /> strictDomains</label>
-          <label><input type="checkbox" id="includeFanContext" /> includeFanContext</label>
-          <label><input type="checkbox" id="includeSources" /> includeSources</label>
+        <div class="topbar-meta">
+          <div class="mode-badge" id="modeUsed">AUTO</div>
+          <div class="status-badge" id="status">Ready</div>
         </div>
+      </header>
 
-        <div class="presets" id="presets"></div>
-
-        <button id="askBtn">Send Query</button>
+      <section class="chat-shell">
+        <div id="messages" class="messages-list"></div>
       </section>
 
-      <section class="panel output">
-        <div class="status" id="status">Ready</div>
-        <article class="answer" id="answer">No response yet.</article>
+      <section class="composer-shell">
+        <div class="composer-card">
+          <label class="composer-field">
+            <textarea
+              id="question"
+              rows="3"
+              placeholder="Ask about Article C3.3.1, why the 2026 cars sound different, Max penalties, power split, or any FIA 2026 / F1 current-info topic..."
+            ></textarea>
+          </label>
 
-        <div class="meta">
-          <h3>Routing</h3>
-          <pre id="routing">{}</pre>
+          <div class="composer-controls">
+            <label class="field compact-field">
+              <span>Mode</span>
+              <select id="mode">
+                <option value="auto">Auto</option>
+                <option value="rag_regulations">Regulations</option>
+                <option value="web_current_info">Web</option>
+                <option value="hybrid">Hybrid</option>
+              </select>
+            </label>
+
+            <div class="field compact-field explain-field">
+              <span>Explain</span>
+              <div class="segmented-toggle" id="explanationToggle" role="tablist" aria-label="Explanation mode">
+                <button type="button" class="segment is-active" data-explanation-mode="casual_fan">Casual Fan</button>
+                <button type="button" class="segment" data-explanation-mode="deep_technical">Deep Technical</button>
+              </div>
+            </div>
+
+            <label class="toggle compact-toggle">
+              <input type="checkbox" id="includeSources" checked />
+              <span>Sources</span>
+            </label>
+
+            <button id="askBtn" class="launch-btn">Ask</button>
+          </div>
         </div>
 
-        <div class="meta">
-          <h3>Sources</h3>
-          <ul id="sources"></ul>
-        </div>
+        <div class="preset-strip" id="presets"></div>
 
-        <div class="meta">
-          <h3>Fan Context</h3>
-          <ul id="fanContext"></ul>
-        </div>
+        <details class="diagnostics-shell">
+          <summary>Diagnostics</summary>
+          <div id="diagnostics" class="diagnostics-grid"></div>
+        </details>
       </section>
     </main>
-    <script src="/ui/assets/app.js" type="module"></script>
+
+    <script src="/ui/assets/app.js?v=20260410a" defer></script>
   </body>
 </html>
