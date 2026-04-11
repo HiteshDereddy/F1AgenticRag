@@ -312,5 +312,3 @@ A good demo sequence is:
 4. `Why did Max get a penalty?`
 5. ask a follow-up question in the same conversation
 
-## License
-Add your preferred license here if you plan to publish the project openly.
